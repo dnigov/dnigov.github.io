@@ -35,8 +35,8 @@ Open `index.html` on GitHub, click the pencil icon, edit the words between the t
 
 ## The opening animation
 
-When someone opens the site, a short scene plays (about 4 seconds): a dragon circles at the top,
-your character pops up with a bow, shoots it, the dragon bursts into light and the site appears.
+When someone opens the site, a short scene plays (about 4.5 seconds): a dragon circles at the top over end crystals on the pillars,
+your character walks in from the left with a bow, shoots it, the dragon bursts into light and the site appears.
 It plays once per browser session, any click, tap or key skips it, and people who turned on
 "reduce motion" on their device never see it. The footer has a "Replay intro" link.
 

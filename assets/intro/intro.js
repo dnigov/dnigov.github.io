@@ -26,12 +26,12 @@
   }
 
   // ---- timeline (seconds) ----
-  var T_POP = 0.25, T_RAISE = 0.75, T_DRAW = 0.95, T_SHOT = 1.4, T_HIT = 1.8,
-      T_FLASH = 2.5, T_PEAK = 3.05, T_END = 3.75;
+  // walk in from the left edge, stop, raise the bow, shoot, hit, flash, site
+  var T_POP = 0.05, T_STOP = 1.2, T_RAISE = 1.5, T_DRAW = 1.68, T_SHOT = 2.1, T_HIT = 2.5,
+      T_FLASH = 3.2, T_PEAK = 3.75, T_END = 4.45;
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function sstep(a, b, t) { t = clamp((t - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
-  function backOut(t) { var c = 1.9; t -= 1; return 1 + (c + 1) * t * t * t + c * t * t; }
   function rnd(seed) { return function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
 
   var running = false;
@@ -60,7 +60,7 @@
     var dctx = dcv.getContext('2d');
 
     var S, W, H, k, dk, pk, gy, px, cx, cy, rx, ry, bg, ground;
-    var parts = [], trail = [];
+    var parts = [], trail = [], pillars = [];
     var start = 0, done = false, peaked = false, raf = 0;
 
     function size() {
@@ -97,6 +97,7 @@
       }
       // obsidian-like pillars (own drawing)
       var cols = [0.06, 0.3, 0.56, 0.78, 0.94];
+      pillars = [];
       for (i = 0; i < cols.length; i++) {
         var w = (5 + Math.floor(r() * 3)) * k, h = Math.round(gy * (0.28 + r() * 0.3)), x = Math.round(cols[i] * W - w / 2);
         b.fillStyle = '#0d0913'; b.fillRect(x, gy - h, w, h);
@@ -105,6 +106,7 @@
           if (r() > 0.5) { b.fillStyle = '#2a1d3d'; b.fillRect(x + Math.floor(r() * (w - k)), y, k, k); }
         }
         b.fillStyle = '#3a2457'; b.fillRect(x, gy - h, w, k);
+        pillars.push({ x: x + Math.floor(w / 2), y: gy - h, ph: r() * 6.28 });
       }
       ground = document.createElement('canvas'); ground.width = W; ground.height = H;
       var gd = ground.getContext('2d');
@@ -204,11 +206,10 @@
     function part(sx, sy, w, h, dx, dy) { ctx.drawImage(skin, sx, sy, w, h, dx, dy, w * k, h * k); }
     function aimAngle(fromX, fromY) { var d = dragonAt(T_HIT); return Math.atan2(d.y - fromY, d.x - fromX); }
     function playerTop(t) {
-      var p = clamp((t - T_POP) / 0.38, 0, 1);
-      return gy - 32 * k + Math.round((1 - backOut(p)) * 34 * k) + (t > T_POP + 0.4 ? Math.round(Math.sin((t - T_POP) * 5) * 0.4 * k) : 0);
+      return gy - 32 * k + Math.round(Math.sin((t - T_STOP) * 5) * 0.4 * k);
     }
     function drawPlayer(t) {
-      if (t < T_POP) return null;
+      if (t < T_STOP) { drawWalker(t); return null; }
       var top = playerTop(t), x = px;
       var shL = { x: x - 6 * k, y: top + 10 * k }, shR = { x: x + 6 * k, y: top + 10 * k };
       var aim = aimAngle(shR.x, shR.y);
@@ -273,6 +274,92 @@
       ctx.restore();
     }
 
+    // ---------- end crystals on the pillars (own drawing) ----------
+    function crystalPos(c, t) { return { x: c.x, y: c.y - 11 * k + Math.round(Math.sin(t * 3 + c.ph) * 1.5 * k) }; }
+    function drawCrystals(t, d) {
+      for (var i = 0; i < pillars.length; i++) {
+        var c = pillars[i], bx = c.x - 3 * k, by = c.y - 2 * k;
+        // dark base block with a small fire on it
+        ctx.fillStyle = '#2a2730'; ctx.fillRect(bx, by, 6 * k, 2 * k);
+        ctx.fillStyle = '#45414e'; ctx.fillRect(bx, by, 6 * k, Math.max(1, k >> 1));
+        ctx.fillStyle = '#17151b'; ctx.fillRect(bx + k, by + k, k, k); ctx.fillRect(bx + 4 * k, by + k, k, k);
+        if (c.gone) continue;
+        var fl = Math.floor(t * 12 + i * 3);
+        for (var f = 0; f < 4; f++) {
+          var fh = (1 + ((fl + f * 7) % 3)) * k;
+          ctx.fillStyle = f % 2 ? '#ffb347' : '#ff7a2e';
+          ctx.fillRect(bx + k + f * k, by - fh, k, fh);
+          ctx.fillStyle = '#ffe08a'; ctx.fillRect(bx + k + f * k, by - fh, k, Math.max(1, k >> 1));
+        }
+        var p = crystalPos(c, t);
+        // healing beam to the dragon until it is hit
+        if (d && t < T_HIT) {
+          ctx.globalAlpha = 0.22 + 0.1 * Math.sin(t * 9 + i);
+          ctx.fillStyle = '#f0a8ff'; line(p.x, p.y, d.x, d.y + 2 * k);
+          ctx.globalAlpha = 1;
+        }
+        var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 9 * k);
+        g.addColorStop(0, 'rgba(255,120,220,.45)'); g.addColorStop(1, 'rgba(255,120,220,0)');
+        ctx.fillStyle = g; ctx.fillRect(p.x - 9 * k, p.y - 9 * k, 18 * k, 18 * k);
+        // two glass frames spinning around the core (fake 3D: width follows cos)
+        cube(p.x, p.y, 7 * k, t * 2.2 + c.ph, 'rgba(232,214,255,.85)');
+        cube(p.x, p.y, 5 * k, -t * 3 + c.ph, 'rgba(255,190,245,.9)');
+        var cw = Math.max(2, Math.round(3 * k * (0.6 + 0.4 * Math.abs(Math.cos(t * 4 + c.ph)))));
+        ctx.fillStyle = '#ff4fc8'; ctx.fillRect(p.x - (cw >> 1), p.y - Math.round(1.5 * k), cw, 3 * k);
+        ctx.fillStyle = '#ffc2f0'; ctx.fillRect(p.x - (cw >> 1), p.y - Math.round(1.5 * k), Math.max(1, cw >> 1), k);
+      }
+    }
+    function cube(x, y, s, a, col) {
+      var w = Math.max(k, Math.round(s * (0.35 + 0.65 * Math.abs(Math.cos(a))))), h = s;
+      var l = Math.round(x - w / 2), tp = Math.round(y - h / 2), th = Math.max(1, k >> 1) || 1;
+      ctx.fillStyle = col;
+      ctx.fillRect(l, tp, w, th); ctx.fillRect(l, tp + h - th, w, th);
+      ctx.fillRect(l, tp, th, h); ctx.fillRect(l + w - th, tp, th, h);
+    }
+    function popCrystals(t) {
+      for (var i = 0; i < pillars.length; i++) {
+        var c = pillars[i];
+        if (c.gone || t < T_HIT + 0.2 + i * 0.08) continue;
+        c.gone = true;
+        var p = crystalPos(c, t);
+        burst(p.x, p.y, 14, ['#ffffff', '#ff9be8', '#ff4fc8', '#ffb347'], 45 * k, 10 * k, 0.6, 40);
+      }
+    }
+
+    // ---------- walking in (side view, built from the same skin) ----------
+    function walkX(t) {
+      var u = clamp((t - T_POP) / (T_STOP - T_POP), 0, 1), x0 = -8 * k;
+      return { x: Math.round(x0 + (px - x0) * (1 - (1 - u) * (1 - u))), u: u, x0: x0 };
+    }
+    function limb(sx, sy, ox, oy, pivX, pivY, ang, dy) {
+      ctx.save();
+      ctx.translate(Math.round(pivX), Math.round(pivY));
+      ctx.rotate(ang);
+      ctx.drawImage(skin, sx, sy, 4, 12, -2 * k, dy, 4 * k, 12 * k);
+      if (ox !== null) ctx.drawImage(skin, ox, oy, 4, 12, -2 * k, dy, 4 * k, 12 * k);
+      ctx.restore();
+    }
+    function drawWalker(t) {
+      var w = walkX(t), x = w.x;
+      var dist = x - w.x0, ph = dist / (2.1 * k);
+      var amp = 0.62 * Math.min(1, (1 - w.u) * 2.4);
+      var sw = Math.sin(ph) * amp;
+      var top = gy - 32 * k - Math.round(Math.abs(Math.cos(ph)) * amp * 0.9 * k);
+      var hipY = top + 20 * k, shY = top + 10 * k;
+      // far limbs first, a little darker
+      ctx.filter = 'brightness(0.62)';
+      limb(legacy ? 0 : 16, legacy ? 20 : 52, legacy ? null : 0, 52, x, hipY, -sw, 0);
+      limb(legacy ? 40 : 32, legacy ? 20 : 52, legacy ? null : 48, 52, x, shY, sw * 0.9, -2 * k);
+      ctx.filter = 'none';
+      limb(0, 20, legacy ? null : 0, 36, x, hipY, sw, 0);
+      ctx.drawImage(skin, 16, 20, 4, 12, x - 2 * k, top + 8 * k, 4 * k, 12 * k);
+      if (!legacy) ctx.drawImage(skin, 16, 36, 4, 12, x - 2 * k, top + 8 * k, 4 * k, 12 * k);
+      ctx.drawImage(skin, 0, 8, 8, 8, x - 4 * k, top, 8 * k, 8 * k);
+      ctx.drawImage(skin, 32, 8, 8, 8, x - 4 * k, top, 8 * k, 8 * k);
+      limb(40, 20, legacy ? null : 40, 36, x, shY, -sw * 0.9, -2 * k);
+      return x;
+    }
+
     // ---------- particles ----------
     function burst(x, y, n, colors, speed, up, life, grav) {
       for (var i = 0; i < n; i++) {
@@ -309,15 +396,18 @@
           g.addColorStop(0, 'rgba(240,200,255,' + (0.55 * sstep(T_HIT, T_HIT + 0.4, t)) + ')'); g.addColorStop(1, 'rgba(160,80,255,0)');
           ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
         }
+        if (t > T_HIT) popCrystals(t);
+        drawCrystals(t, d);
         drawDragon(t, d.x, d.y, d.sc, d.face, t > T_HIT && t < T_HIT + 0.22, fadeD);
-        var lg = ctx.createRadialGradient(px, gy - 14 * pk, 0, px, gy - 14 * pk, 34 * pk);
-        lg.addColorStop(0, 'rgba(170,130,240,' + (0.22 * sstep(T_POP, T_POP + 0.4, t)) + ')'); lg.addColorStop(1, 'rgba(170,130,240,0)');
+        var k1 = k; k = pk; var lx = t < T_STOP ? walkX(t).x : px; k = k1;
+        var lg = ctx.createRadialGradient(lx, gy - 14 * pk, 0, lx, gy - 14 * pk, 34 * pk);
+        lg.addColorStop(0, 'rgba(170,130,240,' + (0.22 * sstep(T_POP, T_POP + 0.5, t)) + ')'); lg.addColorStop(1, 'rgba(170,130,240,0)');
         ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
         var k0 = k; k = pk;
         var pl = drawPlayer(t);
         k = k0;
         ctx.drawImage(ground, 0, 0);
-        if (t >= T_POP + 0.3 && !popped) { popped = true; burst(px, gy, 14, ['#e6dfa8', '#cfc68a', '#fff7cf'], 40 * k, 20 * k, 0.5, 90); }
+        if (t >= T_STOP - 0.05 && !popped) { popped = true; burst(px + 3 * pk, gy, 6, ['#e6dfa8', '#cfc68a', '#fff7cf'], 22 * k, 10 * k, 0.4, 90); }
         if (pl && t >= T_SHOT && !shotFrom) {
           shotFrom = { x: pl.hand.x, y: pl.hand.y }; shotAim = pl.aim;
           var dd = dragonAt(T_HIT); shotTo = { x: dd.x + 4 * k * dd.face, y: dd.y };
