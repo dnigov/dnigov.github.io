@@ -10,6 +10,7 @@
 <link rel="preload" href="assets/fonts/pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script>
+console.log("Test");
 // Intro animation gate: runs once per browser session, never with "reduce motion".
 // If assets/intro/intro.js does not load, the page shows anyway after 2.5 s.
 (function(){try{var d=document.documentElement;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(sessionStorage.getItem('dnigov-intro-seen'))return;d.classList.add('intro-on');setTimeout(function(){if(!window.__dnigovIntro)d.classList.remove('intro-on')},2500)}catch(e){}})();
