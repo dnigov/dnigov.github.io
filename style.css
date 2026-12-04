@@ -1,408 +1,61 @@
-/* dni.gov portfolio: one page, no build step.
-   Colours live in :root below; change them there. */
+# dnigov.github.io
 
-@font-face {
-  font-family: "Pixelify Sans";
-  src: url("assets/fonts/pixelify-sans.woff2") format("woff2");
-  font-weight: 400 700;
-  font-display: swap;
-}
+Portfolio of **dni.gov**: custom Minecraft server plugins.
+Live at <https://dnigov.github.io> (GitHub Pages publishes the `main` branch as is).
 
-:root {
-  --bg: #0d100f;
-  --panel: #151a18;
-  --panel-2: #1b221f;
-  --line: #29332e;
-  --text: #e9f0ea;
-  --soft: #9fada5;
-  --accent: #7ee36b;      /* grass green: primary buttons */
-  --accent-dark: #3f9b3a;
-  --accent-ink: #0b1a08;
-  --amber: #f2c14e;       /* highlights */
-  --dirt: #5a3f2b;
-  --pixel: "Pixelify Sans", ui-monospace, monospace;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
-  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --px: 4px;              /* one "pixel" of the blocky look */
-}
+Plain static files, no build step:
 
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font: 17px/1.6 var(--sans);
-}
-img { max-width: 100%; height: auto; display: block; }
-a { color: var(--accent); }
-code {
-  font: 0.88em var(--mono);
-  background: #0a0d0c;
-  border: 1px solid var(--line);
-  padding: 0.05em 0.35em;
-  color: #d6f5cf;
-  white-space: nowrap;
-}
-h1, h2, h3 { font-family: var(--pixel); font-weight: 700; margin: 0; line-height: 1.05; letter-spacing: 0; }
-p { margin: 0; }
+| File | What it is |
+| --- | --- |
+| `index.html` | All the text on the page |
+| `style.css` | Colours, fonts and layout (colours are at the top, in `:root`) |
+| `assets/` | Pictures, the icon and the font (Pixelify Sans, SIL Open Font License, see `assets/fonts/OFL.txt`) |
+| `assets/motion.js` | The page's own motion: scroll reveals, the drifting pixels and grass in the top section, card hover, the copy-button sparkle. Delete its `<script>` line in `index.html` to turn it all off |
+| `assets/intro/` | The opening animation: `intro.js` (all the drawing) and `skin.png` (your character) |
+| `.nojekyll` | Tells GitHub Pages to serve the files as they are |
 
-.wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
-.eyebrow {
-  font: 600 14px/1 var(--pixel);
-  color: var(--amber);
-  margin-bottom: 18px;
-  display: flex; align-items: center; gap: 10px;
-}
-.eyebrow::before { content: ""; width: 12px; height: 12px; background: var(--amber); box-shadow: 4px 4px 0 #7a5a12; }
+## Change the text
 
-/* ---------- blocky buttons ---------- */
-.btn {
-  --face: var(--panel-2);
-  --ink: var(--text);
-  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  min-height: 52px; padding: 12px 22px;
-  font: 600 18px/1.1 var(--pixel);
-  color: var(--ink); background: var(--face);
-  border: 3px solid #000;
-  box-shadow: inset 3px 3px 0 rgba(255,255,255,.22), inset -3px -4px 0 rgba(0,0,0,.35);
-  text-decoration: none; cursor: pointer;
-  transition: transform .08s, filter .12s;
-}
-.btn:hover { filter: brightness(1.1); }
-.btn:active { transform: translateY(2px); box-shadow: inset 3px 3px 0 rgba(0,0,0,.3); }
-.btn:focus-visible, a:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
-.btn b { font-weight: 700; }
-.btn-primary { --face: var(--accent); --ink: var(--accent-ink); font-size: 20px; min-height: 58px; }
-.btn-ghost { --face: transparent; box-shadow: none; border-color: var(--line); color: var(--text); }
-.btn-ghost:hover { border-color: var(--soft); }
-.btn-small { min-height: 44px; padding: 9px 16px; font-size: 16px; --face: var(--accent); --ink: var(--accent-ink); }
-.btn-dark { --face: var(--bg); --ink: var(--accent); font-size: 20px; min-height: 58px; }
-.ico { width: 20px; height: 20px; }
+Open `index.html` on GitHub, click the pencil icon, edit the words between the tags, then
+**Commit changes**. The live site updates about a minute later.
 
-/* ---------- header ---------- */
-.top { border-bottom: 1px solid var(--line); background: rgba(13,16,15,.92); position: sticky; top: 0; z-index: 5; backdrop-filter: blur(6px); }
-.top-row { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-.brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font: 700 22px var(--pixel); }
-.brand img { image-rendering: pixelated; }
-.nav { display: flex; gap: 22px; }
-.nav a { color: var(--soft); text-decoration: none; font: 500 16px var(--pixel); }
-.nav a:hover { color: var(--text); }
+- Discord handle: search for `dni.gov`. Change both the visible text and every `data-copy="dni.gov"`
+  (that is what the copy buttons put on the clipboard).
+- Headline and intro: the `<section class="hero">` block near the top.
+- How ordering works: the `<section class="order">` block.
 
-/* ---------- hero ---------- */
-.hero { position: relative; padding: 72px 0 0; overflow: hidden;
-  background:
-    radial-gradient(800px 420px at 85% 20%, rgba(126,227,107,.09), transparent 70%),
-    var(--bg); }
-.hero-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 56px; align-items: center; padding-bottom: 88px; }
-.hero h1 { font-size: clamp(42px, 5vw, 68px); line-height: 1; }
-.lede { margin-top: 24px; font-size: 19px; color: var(--soft); max-width: 34em; }
-.lede code { font-size: .85em; }
-.cta-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
-.hint { margin-top: 14px; font-size: 15px; color: var(--soft); }
-.hint b { color: var(--text); }
+## Add a plugin
 
-.shot { margin: 0; }
-.shot-frame {
-  background: #000; padding: 8px;
-  box-shadow: 0 0 0 4px #2b3430, 12px 12px 0 0 #050706;
-  transform: rotate(-1.2deg);
-}
-.shot-frame img { width: 100%; image-rendering: pixelated; }
-.shot figcaption { margin-top: 22px; font-size: 14px; color: var(--soft); max-width: 40em; }
-.shot figcaption b { color: var(--text); font-weight: 600; }
+1. In `index.html`, copy one whole `<article class="plugin"> … </article>` block (each starts
+   with a `<!-- ===== Plugin N ===== -->` comment) and paste it below the last one.
+2. Change the number, name (`<h3>`), one-line pitch, the bullet points and the two links
+   (release download and GitHub repo).
+3. Want the picture on the left? Use `<article class="plugin flip">`. Alternate them so the page zig-zags.
+4. For a screenshot instead of the diagram, replace what is inside `<div class="plugin-visual">` with
+   `<img src="assets/your-picture.png" alt="what it shows">` and upload the picture to `assets/`.
 
-/* own pixel-art ground strip: grass over dirt, stepped */
-.ground {
-  height: 40px;
-  background:
-    linear-gradient(var(--accent-dark) 0 8px, transparent 8px),
-    repeating-linear-gradient(90deg, var(--dirt) 0 24px, #4b3424 24px 40px, var(--dirt) 40px 72px, #644631 72px 88px);
-  position: relative;
-}
-.ground::before {
-  content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px;
-  background: repeating-linear-gradient(90deg, var(--accent-dark) 0 16px, transparent 16px 40px, var(--accent-dark) 40px 48px, transparent 48px 96px);
-}
+## The opening animation
 
-/* ---------- work ---------- */
-.work { padding: 104px 0 40px; }
-.sec-head { max-width: 46em; margin-bottom: 56px; }
-.sec-head h2 { font-size: clamp(32px, 4.2vw, 50px); }
-.sec-lede { margin-top: 16px; color: var(--soft); font-size: 18px; }
+When someone opens the site, a short scene plays (about 4.5 seconds): a dragon circles at the top over end crystals on the pillars,
+an Ender Dragon boss bar sits at the top, your character walks in from the left with a bow, shoots it, the dragon bursts into light and the site appears.
+It starts on each page load (even in a returning tab); any click, tap, wheel or key skips it.
+With "reduce motion" on, the same artwork appears as a still for 1.2 seconds: no movement,
+shake or flash. Scroll reveals use only a brief 160 ms fade, without stagger; continuous
+page animations, parallax, tilt and sparkles stay off. The footer always has a "Replay intro" link.
 
-.plugin {
-  display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: center;
-  padding: 48px 0; border-top: 1px solid var(--line);
-}
-.plugin.flip .plugin-text { order: 2; }
-.plugin-num { font: 700 15px var(--pixel); color: var(--accent); margin-bottom: 10px; }
-.plugin h3 { font-size: clamp(30px, 3.6vw, 42px); }
-.pitch { margin-top: 14px; font-size: 19px; color: var(--text); max-width: 32em; }
-.facts { margin: 22px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; color: var(--soft); font-size: 16px; }
-.facts li { padding-left: 22px; position: relative; }
-.facts li::before { content: ""; position: absolute; left: 0; top: .62em; width: 8px; height: 8px; background: var(--accent); }
-.facts b { color: var(--text); font-weight: 600; }
-.links { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
-.link { font: 600 16px var(--pixel); text-decoration: none; }
-.link:hover { text-decoration: underline; text-underline-offset: 4px; }
+- **Change your character:** replace `assets/intro/skin.png` with any normal 64x64 (or old 64x32)
+  Minecraft skin file, keeping the name `skin.png`. Nothing else needs to change.
+- **Turn the animation off:** delete the line `<script src="assets/intro/intro.js?v=pc-motion-2" defer></script>`
+  near the bottom of `index.html`.
+- **Timing:** the `T_...` numbers near the top of `assets/intro/intro.js`, in seconds.
 
-.plugin-visual {
-  background: var(--panel); border: 3px solid #000;
-  box-shadow: inset 0 0 0 3px var(--line), 10px 10px 0 #050706;
-  padding: 32px;
-}
+The dragon, bow, sky and ground are drawn in code (own pixel art), no game files are used.
 
-/* villager steps */
-.steps-mini { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.steps-mini li { display: flex; align-items: center; gap: 14px; font: 500 18px var(--pixel); background: var(--panel-2); padding: 12px 14px; border-left: 4px solid var(--line); }
-.steps-mini .k { flex: none; width: 32px; height: 32px; display: grid; place-items: center; background: #0a0d0c; color: var(--amber); font-weight: 700; }
-.steps-mini .em { color: var(--accent); }
-.steps-mini li.done { border-left-color: var(--accent); }
-.steps-mini li.done .k { background: var(--accent); color: var(--accent-ink); }
+## Preview before you publish
 
-/* fast things tick bars */
-.ticks { margin: 0; }
-.ticks-title { font: 500 16px var(--pixel); color: var(--soft); margin-bottom: 20px; }
-.ticks-title b { color: var(--amber); }
-.tick-row { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin-top: 12px; }
-.tick-row.gap { margin-top: 26px; }
-.tick-label { font-size: 14px; color: var(--soft); }
-.tick-val { font: 600 15px var(--pixel); color: var(--soft); text-align: right; grid-column: 2; grid-row: 1; }
-.tick-val.hi { color: var(--accent); }
-.bar { grid-column: 1 / -1; height: 20px; background: #0a0d0c; display: block; }
-.fill { display: block; height: 100%; width: var(--w); min-width: 12px;
-  background: repeating-linear-gradient(90deg, var(--c) 0 10px, transparent 10px 12px); }
-.fill.slow { --c: #59665f; }
-.fill.fast { --c: var(--accent); }
-.ticks-note { margin-top: 18px; font-size: 13px; color: var(--soft); }
+Open `index.html` straight from your computer in any browser: everything works offline.
 
-/* craftanything grid (own drawing, flat colour blocks) */
-.craft { display: grid; grid-template-columns: auto auto auto; align-items: center; justify-content: center; gap: 22px; }
-.grid3 { display: grid; grid-template-columns: repeat(3, 48px); gap: 4px; background: #000; padding: 4px; }
-.grid3 i, .result i { display: block; width: 48px; height: 48px; background: #2a332e; box-shadow: inset 3px 3px 0 rgba(0,0,0,.35), inset -3px -3px 0 rgba(255,255,255,.06); }
-.grid3 .c1 { background: #c2843d; }
-.grid3 .c2 { background: #5b8fd6; }
-.grid3 .c3 { background: #e0d36a; }
-.c1, .c2, .c3, .c4 { box-shadow: inset 4px 4px 0 rgba(255,255,255,.25), inset -4px -4px 0 rgba(0,0,0,.3) !important; }
-.arrow { width: 40px; height: 30px; color: var(--soft); image-rendering: pixelated; }
-.result { background: #000; padding: 4px; }
-.result i { width: 72px; height: 72px; }
-.result .c4 { background: var(--accent); }
-.craft-cap { grid-column: 1 / -1; text-align: center; font: 500 16px var(--pixel); color: var(--soft); }
-.craft-cap span { color: var(--accent); }
+Not affiliated with Mojang or Microsoft.
 
-/* ---------- order ---------- */
-.order { padding: 96px 0; background: var(--panel); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-.steps > li { background: var(--bg); border: 3px solid #000; box-shadow: inset 0 0 0 3px var(--line); padding: 28px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
-.step-n { width: 44px; height: 44px; display: grid; place-items: center; background: var(--amber); color: #1d1503; font: 700 22px var(--pixel); box-shadow: 4px 4px 0 #7a5a12; margin-bottom: 6px; }
-.steps h3 { font-size: 24px; }
-.steps p { color: var(--soft); font-size: 16px; }
-.steps p b { color: var(--text); }
-.checklist { margin: 0; padding: 0; list-style: none; color: var(--soft); font-size: 15px; display: grid; gap: 6px; }
-.checklist li { padding-left: 20px; position: relative; }
-.checklist li::before { content: ""; position: absolute; left: 0; top: .55em; width: 8px; height: 8px; border: 2px solid var(--accent); }
-
-/* ---------- final CTA ---------- */
-.final { background: var(--accent); color: var(--accent-ink); padding: 56px 0; }
-.final-row { display: flex; align-items: center; justify-content: space-between; gap: 28px; flex-wrap: wrap; }
-.final h2 { font-size: clamp(30px, 4vw, 46px); }
-.final p { margin-top: 8px; font-size: 18px; }
-
-/* ---------- footer ---------- */
-.foot { padding: 32px 0 40px; color: var(--soft); font-size: 14px; }
-.foot-row { display: flex; justify-content: space-between; gap: 12px 32px; flex-wrap: wrap; }
-.foot b { color: var(--text); }
-.foot a { color: var(--soft); }
-.legal { opacity: .85; }
-
-/* ---------- toast ---------- */
-.toast {
-  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
-  background: #0a0d0c; color: var(--text); border: 3px solid var(--accent);
-  padding: 12px 18px; font: 500 16px var(--pixel); z-index: 10; max-width: calc(100% - 32px); text-align: center;
-  box-shadow: 6px 6px 0 #000;
-}
-.toast[hidden] { display: none; }
-
-/* ---------- phone / tablet ---------- */
-@media (max-width: 900px) {
-  .hero { padding-top: 44px; }
-  .hero-grid { grid-template-columns: 1fr; gap: 44px; padding-bottom: 64px; }
-  .plugin { grid-template-columns: 1fr; gap: 28px; padding: 40px 0; }
-  .plugin.flip .plugin-text { order: 0; }
-  .steps { grid-template-columns: 1fr; }
-  .work { padding-top: 72px; }
-  .order { padding: 72px 0; }
-}
-@media (max-width: 560px) {
-  body { font-size: 16px; }
-  .wrap { width: calc(100% - 32px); }
-  .nav a:not(:last-child) { display: none; }
-  .lede { font-size: 17px; }
-  .cta-row .btn { width: 100%; }
-  .plugin-visual { padding: 20px; box-shadow: inset 0 0 0 3px var(--line), 6px 6px 0 #050706; }
-  .shot-frame { transform: none; box-shadow: 0 0 0 4px #2b3430, 6px 6px 0 0 #050706; }
-  .grid3 { grid-template-columns: repeat(3, 38px); }
-  .grid3 i { width: 38px; height: 38px; }
-  .result i { width: 56px; height: 56px; }
-  .craft { gap: 12px; }
-  .arrow { width: 30px; }
-  .final .btn { width: 100%; }
-  .steps-mini li { font-size: 16px; }
-}
-/* ---------- intro animation (assets/intro/intro.js) ---------- */
-html.intro-on body::after { content: ""; position: fixed; inset: 0; background: #05030a; z-index: 90; }
-.intro { position: fixed; inset: 0; z-index: 100; overflow: hidden; cursor: pointer; transition: opacity .25s ease-out; touch-action: none; }
-.intro canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; image-rendering: crisp-edges; }
-.intro.intro-out { opacity: 0; pointer-events: none; }
-.intro-skip {
-  position: absolute; right: 16px; bottom: 16px; z-index: 1;
-  font: 600 16px/1 var(--pixel); color: #f3e9ff; background: rgba(10,6,16,.72);
-  border: 2px solid #5b4380; padding: 10px 16px; cursor: pointer;
-  box-shadow: inset 2px 2px 0 rgba(255,255,255,.12);
-}
-.intro-skip span { font-size: 11px; margin-left: 4px; }
-.intro-skip:hover { border-color: #b98cff; }
-.intro-skip[hidden] { display: none; }
-.intro-boss {
-  position: absolute; left: 50%; top: max(14px, 2.2vh); transform: translateX(-50%);
-  width: min(64vw, 440px); display: flex; flex-direction: column; align-items: center; gap: 6px;
-  pointer-events: none; opacity: 0;
-}
-.intro-boss-name { font: 600 clamp(14px, 1.6vw, 18px)/1 var(--pixel); color: #fff; text-shadow: 2px 2px 0 #3d3d3d; letter-spacing: .02em; }
-.intro-boss-bar {
-  position: relative; display: block; width: 100%; height: 12px;
-  background: #2a0a26; box-shadow: 0 0 0 2px #000, inset 0 2px 0 rgba(0,0,0,.45);
-}
-.intro-boss-bar i { position: absolute; inset: 0; transform-origin: left; }
-.intro-boss-lag { background: #fff; opacity: .85; }
-.intro-boss-hp { background: linear-gradient(#ff8af0 0 3px, #e33fd0 3px 9px, #a3218f 9px); }
-.intro-boss-bar::after {   /* segment notches */
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), rgba(0,0,0,.55) calc(10% - 2px) 10%);
-}
-.intro-boss.hit { animation: boss-hit .32s steps(6, jump-none); }
-@keyframes boss-hit { 0%, 100% { translate: 0 0; filter: none; } 20% { translate: -4px 2px; filter: brightness(1.8); } 40% { translate: 4px -2px; } 60% { translate: -3px 1px; filter: brightness(1.4); } 80% { translate: 2px 0; } }
-.legal a[data-replay-intro] { margin-right: 10px; }
-@keyframes intro-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-html.intro-reveal .top,
-html.intro-reveal .hero-copy > *,
-html.intro-reveal .shot { animation: intro-rise .7s cubic-bezier(.2,.8,.2,1) both; }
-html.intro-reveal .top { animation-name: intro-fade; animation-delay: .05s; }
-@keyframes intro-fade { from { opacity: 0; } to { opacity: 1; } }
-html.intro-reveal .hero-copy > :nth-child(1) { animation-delay: .1s; }
-html.intro-reveal .hero-copy > :nth-child(2) { animation-delay: .18s; }
-html.intro-reveal .hero-copy > :nth-child(3) { animation-delay: .26s; }
-html.intro-reveal .hero-copy > :nth-child(4) { animation-delay: .34s; }
-html.intro-reveal .hero-copy > :nth-child(5) { animation-delay: .4s; }
-html.intro-reveal .shot { animation-delay: .3s; }
-
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
-
-/* ---------- site motion (assets/motion.js) ----------
-   Only active when html has class "motion": JS on and motion not reduced.
-   Everything moves with transform/opacity only. */
-.hero-fx { position: absolute; left: 0; bottom: 0; pointer-events: none; image-rendering: pixelated; z-index: 1; }
-.hero-grid { position: relative; z-index: 2; }
-
-/* scroll reveals */
-html.motion .rv { opacity: 0; transform: translateY(26px); transition: opacity .6s ease-out var(--rd, 0ms), transform .7s cubic-bezier(.2,.8,.2,1) var(--rd, 0ms); }
-html.motion .rv.in { opacity: 1; transform: none; }
-html.motion .plugin-visual.rv { transform: translateY(34px) scale(.97); }
-html.motion .plugin-visual.rv.in { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
-
-/* section label blocks bob, in steps like a block */
-html.motion .eyebrow::before { animation: bob 2.4s steps(2, jump-none) infinite; }
-@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-
-/* hero screenshot floats gently */
-html.motion .shot-frame { animation: float 6s ease-in-out infinite; }
-@keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
-
-/* primary button: a light sweep now and then */
-html.motion .btn-primary { position: relative; overflow: hidden; }
-html.motion .btn-primary::after {
-  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 36px; pointer-events: none;
-  background: rgba(255,255,255,.35); transform: translateX(-60px) skewX(-20deg);
-  animation: sweep 5.5s ease-in-out 1.5s infinite;
-}
-@keyframes sweep { 0%, 78% { transform: translateX(-60px) skewX(-20deg); } 100% { transform: translateX(520px) skewX(-20deg); } }
-
-/* blocky buttons: lift on hover, press down on click */
-html.motion .btn { transition: transform .1s steps(2, jump-none), filter .12s; }
-html.motion .btn:active { transform: translateY(3px); }
-html.motion .btn.copied { animation: pop .45s cubic-bezier(.3,1.6,.5,1); }
-@keyframes pop { 0% { transform: scale(1); } 35% { transform: scale(1.08); } 100% { transform: scale(1); } }
-
-/* XP-orb sparkle (own drawing: blocky green-yellow orbs) */
-.orbs { position: fixed; inset: 0; pointer-events: none; z-index: 20; overflow: hidden; }
-.orb { position: absolute; width: 8px; height: 8px; background: #d8ff6a; box-shadow: 0 0 0 2px #0b1a08, 0 0 12px 2px rgba(216,255,106,.7); }
-.orb.big { width: 12px; height: 12px; background: #fff27a; box-shadow: inset -3px -3px 0 #8fd43a, 0 0 0 2px #0b1a08, 0 0 14px 3px rgba(255,242,122,.7); }
-
-/* Fast Things bars fill at their real relative speed: vanilla slow, Fast Things 10x faster */
-html.motion .ticks .fill { transform-origin: left; transform: scaleX(0); }
-html.motion .plugin-visual.in .ticks .fill { transform: none; transition: transform 2.4s linear .5s; }
-html.motion .plugin-visual.in .ticks .tick-row:nth-of-type(2) .fill { transition-duration: .24s; }
-html.motion .plugin-visual.in .ticks .tick-row:nth-of-type(3) .fill { transition-duration: 1.2s; }
-html.motion .plugin-visual.in .ticks .tick-row:nth-of-type(4) .fill { transition-duration: .12s; }
-html.motion .tick-val.hi { display: inline-block; }
-html.motion .plugin-visual.in .tick-val.hi { animation: pop .4s cubic-bezier(.3,1.6,.5,1) .8s both; }
-
-/* Villager Reroll steps light up one after another */
-html.motion .steps-mini li { opacity: 0; transform: translateX(-14px); transition: opacity .35s, transform .4s cubic-bezier(.2,.8,.2,1); }
-html.motion .plugin-visual.in .steps-mini li { opacity: 1; transform: none; }
-html.motion .plugin-visual.in .steps-mini li:nth-child(1) { transition-delay: .35s; }
-html.motion .plugin-visual.in .steps-mini li:nth-child(2) { transition-delay: .55s; }
-html.motion .plugin-visual.in .steps-mini li:nth-child(3) { transition-delay: .75s; }
-html.motion .plugin-visual.in .steps-mini li:nth-child(4) { transition-delay: 1.05s; }
-html.motion .plugin-visual.in .steps-mini li.done .k { animation: pop .45s cubic-bezier(.3,1.6,.5,1) 1.3s both; }
-
-/* CraftAnything: ingredients drop into the grid, then the result pops */
-html.motion .grid3 i, html.motion .result i { transform: scale(.2); opacity: 0; transition: transform .3s cubic-bezier(.3,1.5,.5,1), opacity .2s; }
-html.motion .plugin-visual.in .grid3 i, html.motion .plugin-visual.in .result i { transform: none; opacity: 1; }
-html.motion .plugin-visual.in .grid3 i:nth-child(1) { transition-delay: .30s; } html.motion .plugin-visual.in .grid3 i:nth-child(2) { transition-delay: .36s; }
-html.motion .plugin-visual.in .grid3 i:nth-child(3) { transition-delay: .42s; } html.motion .plugin-visual.in .grid3 i:nth-child(4) { transition-delay: .48s; }
-html.motion .plugin-visual.in .grid3 i:nth-child(5) { transition-delay: .54s; } html.motion .plugin-visual.in .grid3 i:nth-child(6) { transition-delay: .60s; }
-html.motion .plugin-visual.in .grid3 i:nth-child(7) { transition-delay: .66s; } html.motion .plugin-visual.in .grid3 i:nth-child(8) { transition-delay: .72s; }
-html.motion .plugin-visual.in .grid3 i:nth-child(9) { transition-delay: .78s; }
-html.motion .plugin-visual.in .result i { transition-delay: 1.1s; transition-duration: .45s; }
-html.motion .plugin-visual.in .arrow { animation: nudge 1.6s steps(2, jump-none) 1.2s infinite; }
-@keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
-
-/* order steps: the number block pops in after its card */
-html.motion .steps > li .step-n { transform: scale(0) rotate(-12deg); }
-html.motion .steps > li.in .step-n { transform: none; transition: transform .45s cubic-bezier(.3,1.6,.5,1) calc(var(--rd, 0ms) + .25s); }
-
-/* hover effects only where there is a real mouse (no sticky hover on phones) */
-@media (hover: hover) and (pointer: fine) {
-  html.motion .btn:hover { transform: translateY(-2px); }
-  html.motion .btn:active { transform: translateY(3px); }
-  html.motion .plugin-visual { position: relative; overflow: hidden; }
-  html.motion .plugin-visual.rv.in.ready { transition: transform .25s ease-out; }
-  html.motion .plugin-visual.rv.in:hover { transform: perspective(900px) translateY(-6px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
-  html.motion .plugin-visual::after {
-    content: ""; position: absolute; left: 0; top: 0; height: 4px; width: 40%; pointer-events: none;
-    background: linear-gradient(90deg, transparent, #7ee36b, transparent); transform: translateX(-110%); opacity: 0;
-  }
-  html.motion .plugin-visual:hover::after { opacity: 1; animation: border-sweep 1.4s linear infinite; }
-  html.motion .plugin-visual::before {
-    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s;
-    box-shadow: inset 0 0 0 3px #3f9b3a, inset 0 0 40px rgba(126,227,107,.12);
-  }
-  html.motion .plugin-visual:hover::before { opacity: 1; }
-  html.motion .nav a { position: relative; }
-  html.motion .nav a::after {
-    content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 3px; background: var(--accent);
-    transform: scaleX(0); transform-origin: left; transition: transform .2s steps(4, jump-none);
-  }
-  html.motion .nav a:hover::after { transform: scaleX(1); }
-}
-@keyframes border-sweep { from { transform: translateX(-110%); } to { transform: translateX(260%); } }
-
-@media (prefers-reduced-motion: reduce) {
-  html.motion *, html.motion *::before, html.motion *::after { animation: none !important; transition: none !important; }
-  html.motion .rv, html.motion .rv * { opacity: 1 !important; transform: none !important; }
-  .hero-fx, .orbs { display: none; }
-}
+The stylesheet and both scripts have `?v=pc-motion-2` cache versions in `index.html`.
+Bump these versions when changing them so returning browsers request the new files.

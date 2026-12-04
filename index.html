@@ -1,270 +1,61 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>dni.gov · Custom Minecraft server plugins</title>
-<meta name="description" content="dni.gov builds custom Minecraft server plugins for SMP servers. See Villager Reroll, Fast Things and CraftAnything, then message dni.gov on Discord.">
-<meta name="theme-color" content="#0d100f">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
-<script>
-// Intro animation gate: runs once per browser session, never with "reduce motion".
-// If assets/intro/intro.js does not load, the page shows anyway after 2.5 s.
-(function(){try{var d=document.documentElement;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(sessionStorage.getItem('dnigov-intro-seen'))return;d.classList.add('intro-on');setTimeout(function(){if(!window.__dnigovIntro)d.classList.remove('intro-on')},2500)}catch(e){}})();
-</script>
-</head>
-<body>
+# dnigov.github.io
 
-<!-- ============================================================
-  Edit the text on this page right here: it is plain HTML.
-  Your Discord handle lives in data-copy="dni.gov" (3 buttons) and
-  in the visible text next to them. See README.md for how to add a plugin.
-============================================================ -->
+Portfolio of **dni.gov**: custom Minecraft server plugins.
+Live at <https://dnigov.github.io> (GitHub Pages publishes the `main` branch as is).
 
-<header class="top">
-  <div class="wrap top-row">
-    <a class="brand" href="#top" aria-label="dni.gov home">
-      <img src="assets/favicon.svg" width="28" height="28" alt="">
-      <span>dni.gov</span>
-    </a>
-    <nav class="nav" aria-label="Sections">
-      <a href="#work">Plugins</a>
-      <a href="#order">Order one</a>
-      <a href="https://github.com/dnigov">GitHub</a>
-    </nav>
-  </div>
-</header>
+Plain static files, no build step:
 
-<main id="top">
+| File | What it is |
+| --- | --- |
+| `index.html` | All the text on the page |
+| `style.css` | Colours, fonts and layout (colours are at the top, in `:root`) |
+| `assets/` | Pictures, the icon and the font (Pixelify Sans, SIL Open Font License, see `assets/fonts/OFL.txt`) |
+| `assets/motion.js` | The page's own motion: scroll reveals, the drifting pixels and grass in the top section, card hover, the copy-button sparkle. Delete its `<script>` line in `index.html` to turn it all off |
+| `assets/intro/` | The opening animation: `intro.js` (all the drawing) and `skin.png` (your character) |
+| `.nojekyll` | Tells GitHub Pages to serve the files as they are |
 
-  <section class="hero">
-    <div class="wrap hero-grid">
-      <div class="hero-copy">
-        <p class="eyebrow">Minecraft server plugin developer</p>
-        <h1>Custom plugins for your SMP server.</h1>
-        <p class="lede">I'm dni.gov. I build Paper and Spigot plugins that change how your world plays: better villager trades, faster machines, your own crafting recipes. Send me your idea and I'll build it as a plugin you drop into <code>plugins/</code>.</p>
+## Change the text
 
-        <div class="cta-row">
-          <button class="btn btn-primary" type="button" data-copy="dni.gov">
-            <svg class="ico" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path d="M5 1h9v10h-3v4H2V5h3zM7 3v6h5V3zM4 7v6h5v-2H5V7z" fill="currentColor"/></svg>
-            <span class="btn-label">Copy Discord: <b>dni.gov</b></span>
-          </button>
-          <a class="btn btn-ghost" href="https://github.com/dnigov">See my code on GitHub</a>
-        </div>
-        <p class="hint">Add <b>dni.gov</b> as a friend on Discord and tell me what your server needs.</p>
-      </div>
+Open `index.html` on GitHub, click the pencil icon, edit the words between the tags, then
+**Commit changes**. The live site updates about a minute later.
 
-      <figure class="shot">
-        <div class="shot-frame">
-          <img src="assets/villager-reroll.png" width="588" height="356" alt="Villager Reroll in game: the villager trade screen with a Reroll Trades button in the first row, costing 1 emerald.">
-        </div>
-        <figcaption><b>Villager Reroll</b>, running on a real server: the reroll button sits inside the normal trade screen.</figcaption>
-      </figure>
-    </div>
-    <div class="ground" aria-hidden="true"></div>
-  </section>
+- Discord handle: search for `dni.gov`. Change both the visible text and every `data-copy="dni.gov"`
+  (that is what the copy buttons put on the clipboard).
+- Headline and intro: the `<section class="hero">` block near the top.
+- How ordering works: the `<section class="order">` block.
 
-  <section class="work" id="work">
-    <div class="wrap">
-      <header class="sec-head">
-        <p class="eyebrow">Plugins I've built</p>
-        <h2>Real plugins, open source, ready to download.</h2>
-        <p class="sec-lede">Each one is on GitHub with its full source code. Read the code, try the jar on a test server, then imagine yours.</p>
-      </header>
+## Add a plugin
 
-      <!-- ===== Plugin 1 ===== -->
-      <article class="plugin">
-        <div class="plugin-text">
-          <p class="plugin-num">01</p>
-          <h3>Villager Reroll</h3>
-          <p class="pitch">Tired of refreshing trades for your favorite enchant? Reroll villager trades in 2 clicks, right in the trade screen.</p>
-          <ul class="facts">
-            <li>Adds a <b>Reroll Trades</b> row to the vanilla trade screen: no extra menu, no sneaking.</li>
-            <li>New offers come from the server's own vanilla trade generator, so prices and enchants stay fair.</li>
-            <li>Cost in emeralds and a cooldown are set in <code>config.yml</code>. No new offers found? The player is not charged.</li>
-            <li>Comes with an optional resource pack. Tested on Paper 1.16.5 and 1.21.4.</li>
-          </ul>
-          <div class="links">
-            <a class="btn btn-small" href="https://github.com/dnigov/villagerreroll/releases/tag/v1.0.0">Download v1.0.0</a>
-            <a class="link" href="https://github.com/dnigov/villagerreroll">Source on GitHub →</a>
-          </div>
-        </div>
-        <div class="plugin-visual">
-          <ol class="steps-mini" aria-label="How a player uses it">
-            <li><span class="k">1</span><span>Right-click a villager</span></li>
-            <li><span class="k">2</span><span>Click the <b>Reroll Trades</b> row</span></li>
-            <li><span class="k">3</span><span>Pay <b class="em">1 emerald</b></span></li>
-            <li class="done"><span class="k">✓</span><span>Fresh vanilla trades</span></li>
-          </ol>
-        </div>
-      </article>
+1. In `index.html`, copy one whole `<article class="plugin"> … </article>` block (each starts
+   with a `<!-- ===== Plugin N ===== -->` comment) and paste it below the last one.
+2. Change the number, name (`<h3>`), one-line pitch, the bullet points and the two links
+   (release download and GitHub repo).
+3. Want the picture on the left? Use `<article class="plugin flip">`. Alternate them so the page zig-zags.
+4. For a screenshot instead of the diagram, replace what is inside `<div class="plugin-visual">` with
+   `<img src="assets/your-picture.png" alt="what it shows">` and upload the picture to `assets/`.
 
-      <!-- ===== Plugin 2 ===== -->
-      <article class="plugin flip">
-        <div class="plugin-text">
-          <p class="plugin-num">02</p>
-          <h3>Fast Things</h3>
-          <p class="pitch">Custom speeds for brewing, smelting and hoppers, each set on its own by command or config.</p>
-          <ul class="facts">
-            <li><code>/ft set brewing 10x</code> applies right away, no restart.</li>
-            <li>Furnaces, blast furnaces and smokers follow the smelting speed, custom recipes included.</li>
-            <li>Speeds from 0.1x to 100x. Bad values are rejected instead of guessed.</li>
-            <li>For Paper 1.21.4 and newer.</li>
-          </ul>
-          <div class="links">
-            <a class="btn btn-small" href="https://github.com/dnigov/FastThings/releases/tag/v1.0.0">Download v1.0.0</a>
-            <a class="link" href="https://github.com/dnigov/FastThings">Source on GitHub →</a>
-          </div>
-        </div>
-        <div class="plugin-visual">
-          <figure class="ticks">
-            <figcaption class="ticks-title">Measured on Paper 1.21.4 at <b>10x</b></figcaption>
-            <div class="tick-row">
-              <span class="tick-label">Potion, vanilla</span>
-              <span class="bar"><span class="fill slow" style="--w:100%"></span></span>
-              <span class="tick-val">400 ticks</span>
-            </div>
-            <div class="tick-row">
-              <span class="tick-label">Potion, Fast Things</span>
-              <span class="bar"><span class="fill fast" style="--w:10%"></span></span>
-              <span class="tick-val hi">40 ticks</span>
-            </div>
-            <div class="tick-row gap">
-              <span class="tick-label">Furnace, vanilla</span>
-              <span class="bar"><span class="fill slow" style="--w:50%"></span></span>
-              <span class="tick-val">200 ticks</span>
-            </div>
-            <div class="tick-row">
-              <span class="tick-label">Furnace, Fast Things</span>
-              <span class="bar"><span class="fill fast" style="--w:5%"></span></span>
-              <span class="tick-val hi">20 ticks</span>
-            </div>
-            <p class="ticks-note">20 ticks = 1 second</p>
-          </figure>
-        </div>
-      </article>
+## The opening animation
 
-      <!-- ===== Plugin 3 ===== -->
-      <article class="plugin">
-        <div class="plugin-text">
-          <p class="plugin-num">03</p>
-          <h3>CraftAnything</h3>
-          <p class="pitch">Make your own crafting recipes in game: any 3×3 arrangement of items can craft any item you choose.</p>
-          <ul class="facts">
-            <li><code>/craftanything recipe create &lt;name&gt;</code> opens an editor: place the ingredients, place the result, click save.</li>
-            <li>List, delete and reload recipes by command. Admin-only permission.</li>
-            <li>For Paper 1.21.x.</li>
-          </ul>
-          <div class="links">
-            <a class="btn btn-small" href="https://github.com/dnigov/CraftAnything/releases/tag/craftanything">Download</a>
-            <a class="link" href="https://github.com/dnigov/CraftAnything">Source on GitHub →</a>
-          </div>
-        </div>
-        <div class="plugin-visual">
-          <div class="craft" aria-label="Any 3 by 3 arrangement of ingredients makes the item you choose">
-            <div class="grid3" aria-hidden="true">
-              <i class="c1"></i><i></i><i class="c2"></i>
-              <i></i><i class="c3"></i><i></i>
-              <i class="c2"></i><i></i><i class="c1"></i>
-            </div>
-            <svg class="arrow" viewBox="0 0 16 12" aria-hidden="true" shape-rendering="crispEdges"><path d="M0 4h8V0h2v2h2v2h2v2h2v0h-2v2h-2v2h-2v2H8V8H0z" fill="currentColor"/></svg>
-            <div class="result" aria-hidden="true"><i class="c4"></i></div>
-            <p class="craft-cap">Your ingredients <span>→</span> your item</p>
-          </div>
-        </div>
-      </article>
-    </div>
-  </section>
+When someone opens the site, a short scene plays (about 4.5 seconds): a dragon circles at the top over end crystals on the pillars,
+an Ender Dragon boss bar sits at the top, your character walks in from the left with a bow, shoots it, the dragon bursts into light and the site appears.
+It starts on each page load (even in a returning tab); any click, tap, wheel or key skips it.
+With "reduce motion" on, the same artwork appears as a still for 1.2 seconds: no movement,
+shake or flash. Scroll reveals use only a brief 160 ms fade, without stagger; continuous
+page animations, parallax, tilt and sparkles stay off. The footer always has a "Replay intro" link.
 
-  <section class="order" id="order">
-    <div class="wrap">
-      <header class="sec-head">
-        <p class="eyebrow">Order a plugin</p>
-        <h2>From idea to plugin in three steps.</h2>
-      </header>
-      <ol class="steps">
-        <li>
-          <span class="step-n">1</span>
-          <h3>Add me on Discord</h3>
-          <p>My Discord is <b>dni.gov</b>. Copy it, then use <i>Add Friend</i> in Discord.</p>
-          <button class="btn btn-small" type="button" data-copy="dni.gov">Copy dni.gov</button>
-        </li>
-        <li>
-          <span class="step-n">2</span>
-          <h3>Tell me what it should do</h3>
-          <p>A few lines are enough. It helps to include:</p>
-          <ul class="checklist">
-            <li>your server software and version (Paper, Spigot, Purpur…)</li>
-            <li>what players or admins should be able to do</li>
-            <li>commands, permissions or config you want</li>
-          </ul>
-        </li>
-        <li>
-          <span class="step-n">3</span>
-          <h3>Get your plugin</h3>
-          <p>We go through the details together, then you get a <code>.jar</code> to drop into your server's <code>plugins/</code> folder.</p>
-        </li>
-      </ol>
-    </div>
-  </section>
+- **Change your character:** replace `assets/intro/skin.png` with any normal 64x64 (or old 64x32)
+  Minecraft skin file, keeping the name `skin.png`. Nothing else needs to change.
+- **Turn the animation off:** delete the line `<script src="assets/intro/intro.js?v=pc-motion-2" defer></script>`
+  near the bottom of `index.html`.
+- **Timing:** the `T_...` numbers near the top of `assets/intro/intro.js`, in seconds.
 
-  <section class="final">
-    <div class="wrap final-row">
-      <div>
-        <h2>Got an idea for your server?</h2>
-        <p>Message <b>dni.gov</b> on Discord.</p>
-      </div>
-      <button class="btn btn-dark" type="button" data-copy="dni.gov">Copy Discord: <b>dni.gov</b></button>
-    </div>
-  </section>
+The dragon, bow, sky and ground are drawn in code (own pixel art), no game files are used.
 
-</main>
+## Preview before you publish
 
-<footer class="foot">
-  <div class="wrap foot-row">
-    <p><b>dni.gov</b> · <a href="https://github.com/dnigov">github.com/dnigov</a> · Discord: dni.gov</p>
-    <p class="legal"><a href="#top" data-replay-intro hidden>Replay intro</a> Not affiliated with Mojang or Microsoft. Font: Pixelify Sans (SIL Open Font License).</p>
-  </div>
-</footer>
+Open `index.html` straight from your computer in any browser: everything works offline.
 
-<div class="toast" role="status" aria-live="polite" hidden></div>
+Not affiliated with Mojang or Microsoft.
 
-<script>
-// Copy-to-clipboard for the Discord handle. No tracking, no external calls.
-(function () {
-  var toast = document.querySelector('.toast');
-  var timer;
-  function show(msg) {
-    toast.textContent = msg;
-    toast.hidden = false;
-    clearTimeout(timer);
-    timer = setTimeout(function () { toast.hidden = true; }, 3200);
-  }
-  function fallbackCopy(text) {
-    var t = document.createElement('textarea');
-    t.value = text; t.setAttribute('readonly', '');
-    t.style.position = 'fixed'; t.style.opacity = '0';
-    document.body.appendChild(t); t.select();
-    var ok = false;
-    try { ok = document.execCommand('copy'); } catch (e) {}
-    document.body.removeChild(t);
-    return ok;
-  }
-  document.querySelectorAll('[data-copy]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var text = btn.getAttribute('data-copy');
-      var done = function () { show('Copied "' + text + '". Paste it into Add Friend on Discord.'); };
-      var fail = function () { if (fallbackCopy(text)) { done(); } else { show('My Discord is ' + text); } };
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(done, fail);
-      } else { fail(); }
-    });
-  });
-})();
-</script>
-<script src="assets/intro/intro.js" defer></script>
-<script src="assets/motion.js" defer></script>
-</body>
-</html>
+The stylesheet and both scripts have `?v=pc-motion-2` cache versions in `index.html`.
+Bump these versions when changing them so returning browsers request the new files.
