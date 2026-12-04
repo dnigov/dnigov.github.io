@@ -1,6 +1,6 @@
 # dnigov.github.io
 
-Portfolio of **dni.gov**: custom Minecraft server plugins.
+Portfolio of **checkcaller**: custom Minecraft server plugins.
 Live at <https://dnigov.github.io> (GitHub Pages publishes the `main` branch as is).
 
 Plain static files, no build step:
@@ -19,7 +19,7 @@ Plain static files, no build step:
 Open `index.html` on GitHub, click the pencil icon, edit the words between the tags, then
 **Commit changes**. The live site updates about a minute later.
 
-- Discord handle: search for `dni.gov`. Change both the visible text and every `data-copy="dni.gov"`
+- Discord handle: search for `checkcaller`. Change both the visible text and every `data-copy="checkcaller"`
   (that is what the copy buttons put on the clipboard).
 - Headline and intro: the `<section class="hero">` block near the top.
 - How ordering works: the `<section class="order">` block.
