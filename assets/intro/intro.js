@@ -53,6 +53,13 @@
     skipBtn.innerHTML = 'Skip <span aria-hidden="true">&#9654;</span>';
     skipBtn.setAttribute('aria-label', 'Skip intro');
     wrap.appendChild(cv);
+    // boss bar (own drawing in CSS: label in the site's pixel font, segmented bar)
+    var boss = document.createElement('div');
+    boss.className = 'intro-boss';
+    boss.setAttribute('aria-hidden', 'true');
+    boss.innerHTML = '<span class="intro-boss-name">Ender Dragon</span><span class="intro-boss-bar"><i class="intro-boss-lag"></i><i class="intro-boss-hp"></i></span>';
+    var bossHp = boss.querySelector('.intro-boss-hp'), bossLag = boss.querySelector('.intro-boss-lag'), bossHit = false;
+    wrap.appendChild(boss);
     wrap.appendChild(skipBtn);
     document.body.appendChild(wrap);
     var ctx = cv.getContext('2d');
@@ -378,6 +385,12 @@
       if (t >= T_PEAK && !peaked) reveal();
       if (t >= T_FLASH + 0.25) skipBtn.hidden = true;
       if (t >= T_END) { finish(); return; }
+      // boss bar: fades in with the dragon, full while it circles, drains fast on the hit, gone by the flash
+      var hp = 1 - sstep(T_HIT, T_HIT + 0.35, t);
+      bossHp.style.transform = 'scaleX(' + hp.toFixed(3) + ')';
+      bossLag.style.transform = 'scaleX(' + (1 - sstep(T_HIT + 0.15, T_HIT + 0.6, t)).toFixed(3) + ')';
+      boss.style.opacity = (sstep(0, 0.3, t) * (1 - sstep(T_FLASH - 0.3, T_FLASH, t))).toFixed(3);
+      if (t >= T_HIT && !bossHit) { bossHit = true; boss.classList.add('hit'); }
 
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalCompositeOperation = 'source-over';
