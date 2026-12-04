@@ -38,12 +38,14 @@ Open `index.html` on GitHub, click the pencil icon, edit the words between the t
 
 When someone opens the site, a short scene plays (about 4.5 seconds): a dragon circles at the top over end crystals on the pillars,
 an Ender Dragon boss bar sits at the top, your character walks in from the left with a bow, shoots it, the dragon bursts into light and the site appears.
-It plays once per browser session, any click, tap or key skips it, and people who turned on
-"reduce motion" on their device never see it. The footer has a "Replay intro" link.
+It starts on each page load (even in a returning tab); any click, tap, wheel or key skips it.
+With "reduce motion" on, the same artwork appears as a still for 1.2 seconds: no movement,
+shake or flash. Scroll reveals use only a brief 160 ms fade, without stagger; continuous
+page animations, parallax, tilt and sparkles stay off. The footer always has a "Replay intro" link.
 
 - **Change your character:** replace `assets/intro/skin.png` with any normal 64x64 (or old 64x32)
   Minecraft skin file, keeping the name `skin.png`. Nothing else needs to change.
-- **Turn the animation off:** delete the line `<script src="assets/intro/intro.js" defer></script>`
+- **Turn the animation off:** delete the line `<script src="assets/intro/intro.js?v=pc-motion-2" defer></script>`
   near the bottom of `index.html`.
 - **Timing:** the `T_...` numbers near the top of `assets/intro/intro.js`, in seconds.
 
@@ -54,3 +56,6 @@ The dragon, bow, sky and ground are drawn in code (own pixel art), no game files
 Open `index.html` straight from your computer in any browser: everything works offline.
 
 Not affiliated with Mojang or Microsoft.
+
+The stylesheet and both scripts have `?v=pc-motion-2` cache versions in `index.html`.
+Bump these versions when changing them so returning browsers request the new files.
