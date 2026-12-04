@@ -9,6 +9,11 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script>
+// Intro animation gate: runs once per browser session, never with "reduce motion".
+// If assets/intro/intro.js does not load, the page shows anyway after 2.5 s.
+(function(){try{var d=document.documentElement;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(sessionStorage.getItem('dnigov-intro-seen'))return;d.classList.add('intro-on');setTimeout(function(){if(!window.__dnigovIntro)d.classList.remove('intro-on')},2500)}catch(e){}})();
+</script>
 </head>
 <body>
 
@@ -220,7 +225,7 @@
 <footer class="foot">
   <div class="wrap foot-row">
     <p><b>dni.gov</b> · <a href="https://github.com/dnigov">github.com/dnigov</a> · Discord: dni.gov</p>
-    <p class="legal">Not affiliated with Mojang or Microsoft. Font: Pixelify Sans (SIL Open Font License).</p>
+    <p class="legal"><a href="#top" data-replay-intro hidden>Replay intro</a> Not affiliated with Mojang or Microsoft. Font: Pixelify Sans (SIL Open Font License).</p>
   </div>
 </footer>
 
@@ -259,5 +264,6 @@
   });
 })();
 </script>
+<script src="assets/intro/intro.js" defer></script>
 </body>
 </html>

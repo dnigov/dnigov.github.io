@@ -10,6 +10,7 @@ Plain static files, no build step:
 | `index.html` | All the text on the page |
 | `style.css` | Colours, fonts and layout (colours are at the top, in `:root`) |
 | `assets/` | Pictures, the icon and the font (Pixelify Sans, SIL Open Font License, see `assets/fonts/OFL.txt`) |
+| `assets/intro/` | The opening animation: `intro.js` (all the drawing) and `skin.png` (your character) |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
 
 ## Change the text
@@ -31,6 +32,21 @@ Open `index.html` on GitHub, click the pencil icon, edit the words between the t
 3. Want the picture on the left? Use `<article class="plugin flip">`. Alternate them so the page zig-zags.
 4. For a screenshot instead of the diagram, replace what is inside `<div class="plugin-visual">` with
    `<img src="assets/your-picture.png" alt="what it shows">` and upload the picture to `assets/`.
+
+## The opening animation
+
+When someone opens the site, a short scene plays (about 4 seconds): a dragon circles at the top,
+your character pops up with a bow, shoots it, the dragon bursts into light and the site appears.
+It plays once per browser session, any click, tap or key skips it, and people who turned on
+"reduce motion" on their device never see it. The footer has a "Replay intro" link.
+
+- **Change your character:** replace `assets/intro/skin.png` with any normal 64x64 (or old 64x32)
+  Minecraft skin file, keeping the name `skin.png`. Nothing else needs to change.
+- **Turn the animation off:** delete the line `<script src="assets/intro/intro.js" defer></script>`
+  near the bottom of `index.html`.
+- **Timing:** the `T_...` numbers near the top of `assets/intro/intro.js`, in seconds.
+
+The dragon, bow, sky and ground are drawn in code (own pixel art), no game files are used.
 
 ## Preview before you publish
 
