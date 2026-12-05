@@ -55,8 +55,8 @@
     var quiet = [], W = 0, H = 0, motes = [], blades = [], slime = null, running = false, visible = true, last = 0, t0 = 0;
     var COLORS = ['#7ee36b', '#7ee36b', '#f2c14e', '#b98cff', '#9fada5'];
     // Scene tuning: art pixels / second, skin-pixel scale, and seconds.
-    var HUNT_SPEED = 28, HUNT_SCALE = 0.5, HUNT_JUMP = 0.85, HUNT_HEIGHT = 12;
-    var HUNT_HIT = 0.88, HUNT_PICKUP = 0.45;
+    var HUNT_SPEED = 28, HUNT_SCALE = 0.5, HUNT_JUMP = 0.85, HUNT_HEIGHT = 8;
+    var HUNT_HIT = 0.88, HUNT_PICKUP = 0.45, HUNT_TRIGGER = 0.2;
     var skin = new Image(), skinReady = false, legacy = false;
     var hunt = null, ball = null, puff = null, huntScale = HUNT_SCALE;
     skin.onload = function () {
@@ -67,8 +67,8 @@
     skin.src = 'assets/intro/skin.png';
     function fitHunt() {
       var bottom = 0;
-      for (var i = 0; i < quiet.length; i++) bottom = Math.max(bottom, quiet[i][3]);
-      huntScale = Math.max(0.1, Math.min(HUNT_SCALE, (H - 11 - bottom - 2) / (32 + HUNT_HEIGHT)));
+      for (var i = 0; i < quiet.length; i++) bottom = Math.max(bottom, quiet[i][3] - 2);
+      huntScale = Math.max(0.1, Math.min(HUNT_SCALE, (H - 11 - bottom - 1) / (32 + HUNT_HEIGHT)));
     }
     function unit(v) { return Math.max(0, Math.min(1, v)); }
     function limb(sx, sy, ox, oy, x, y, angle, dy) {
@@ -86,7 +86,7 @@
       var sw = walking ? Math.sin(h.dist / (2.1 * k)) * 0.62 : (jumping ? 0.45 : 0);
       var lift = jumping ? 4 * HUNT_HEIGHT * k * u * (1 - u) : 0;
       var bob = walking ? Math.abs(Math.cos(h.dist / (2.1 * k))) * 0.5 * k : 0;
-      var arm = jumping ? -2.5 + 2.3 * unit((u - 0.5) / (HUNT_HIT - 0.5)) : -0.35;
+      var arm = jumping ? -1.9 + 1.7 * unit((u - 0.5) / (HUNT_HIT - 0.5)) : -0.35;
       ctx.save();
       ctx.translate(Math.round(h.x), Math.round(gy - lift - bob));
       ctx.scale((h.state === 'exit' ? -1 : 1) * k, k);
@@ -143,7 +143,8 @@
         }
         if (u === 1) { h.state = 'step'; h.age = 0; }
       } else if (h.state === 'step') {
-        h.x = Math.min(ball.x - 2 * k, h.x + HUNT_SPEED * 0.45 * dt);
+        // Let the drop settle visibly before taking the last step to collect it.
+        if (h.age >= 0.25) h.x = Math.min(ball.x - 2 * k, h.x + HUNT_SPEED * 0.45 * dt);
         if (ball.age > 0.65 && h.x >= ball.x - 2 * k) { h.state = 'pickup'; h.age = 0; }
       } else if (h.state === 'pickup') {
         if (h.age >= HUNT_PICKUP) { ball = null; h.state = 'turn'; h.age = 0; }
@@ -183,7 +184,10 @@
       if (ball) ball.x *= ratio;
       if (puff) puff.x *= ratio;
       W = Math.ceil(r.width / S); H = Math.ceil(r.height / S);
-      cv.width = W; cv.height = H;
+      // Keep the 4-CSS-px art grid, but give the skin real CSS pixels:
+      // at scale 0.5 each skin pixel is a crisp 2x2 block, not half an art pixel.
+      cv.width = W * S; cv.height = H * S;
+      ctx.setTransform(S, 0, 0, S, 0, 0);
       ctx.imageSmoothingEnabled = false;
       cv.style.width = W * S + 'px'; cv.style.height = H * S + 'px';
       var n = Math.round(Math.min(60, W * H / 900));
@@ -248,7 +252,7 @@
         ctx.fillStyle = '#5fc94e'; ctx.fillRect(sx - squash, sy + squash, 4 + squash * 2, 4 - squash);
         ctx.fillStyle = '#8ef07c'; ctx.fillRect(sx - squash, sy + squash, 4 + squash * 2, 1);
         ctx.fillStyle = '#123d0f'; ctx.fillRect(sx + 1, sy + 1 + squash, 1, 1); ctx.fillRect(sx + 3, sy + 1 + squash, 1, 1);
-        if (skinReady && !hunt && slime.x >= Math.min(22, W * 0.18)) {
+        if (skinReady && !hunt && slime.x >= W * HUNT_TRIGGER) {
           hunt = { x: -12, from: -12, target: 0, dist: 0, state: 'chase', age: 0 };
         }
         if (!hunt && slime.x > W + 6) slime = null;
