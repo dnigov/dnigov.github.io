@@ -57,6 +57,7 @@
     // Scene tuning: art pixels / second, skin-pixel scale, and seconds.
     var HUNT_SPEED = 28, HUNT_SCALE = 0.5, HUNT_JUMP = 0.85, HUNT_HEIGHT = 8;
     var HUNT_HIT = 0.88, HUNT_PICKUP = 0.45, HUNT_TRIGGER = 0.2;
+    var SLIME_EVERY = 3;       // average seconds between slimes once the ground is empty
     var skin = new Image(), skinReady = false, legacy = false;
     var hunt = null, ball = null, puff = null, huntScale = HUNT_SCALE;
     skin.onload = function () {
@@ -187,7 +188,9 @@
       var arm = jumping ? -0.5 + 0.5 * swing : -0.35;
       ctx.save();
       ctx.translate(Math.round(h.x), Math.round(gy - lift - bob));
-      ctx.scale((h.state === 'exit' ? -1 : 1) * k, k);
+      // The skin art faces right. He walks in from the right edge, so he faces
+      // left for the chase, jump, strike and pickup, and right again on the way out.
+      ctx.scale((h.state === 'exit' ? 1 : -1) * k, k);
       ctx.translate(0, -32);
       ctx.filter = 'brightness(0.62)';
       limb(legacy ? 0 : 16, legacy ? 20 : 52, legacy ? null : 0, 52, 0, 20, -sw, 0);
@@ -225,33 +228,37 @@
       h.age += dt; h.time += dt;
       var oldX = h.x;
       if (h.state === 'chase') {
-        h.x += HUNT_SPEED * dt;
-        if (slime && slime.x - h.x <= 18 * k) {
+        // Walk left from the right edge toward the slime.
+        h.x -= HUNT_SPEED * dt;
+        if (slime && h.x - slime.x <= 18 * k) {
           h.state = 'jump'; h.age = 0; h.from = h.x;
         }
       } else if (h.state === 'jump') {
         var u = unit(h.age / HUNT_JUMP);
-        h.x = h.from + ((slime ? slime.x : h.target) - 6 * k - h.from) * u;
+        // Land just to the right of the slime (it is 4 px wide), sword side toward it.
+        h.x = h.from + ((slime ? slime.x : h.target) + 4 + 6 * k - h.from) * u;
         if (u >= HUNT_HIT && slime) {
           h.target = slime.x;
           var hop = slime.hop % 1;
           var hitY = -1 - Math.round(Math.sin(Math.min(1, hop / 0.6) * Math.PI) * 4);
           puff = critBurst(slime.x + 2, hitY);
-          ball = { x: slime.x + 5, age: 0 };
+          // The drop lands on the slime's left, ahead of the hunter.
+          ball = { x: slime.x - 1, age: 0 };
           slime = null;
         }
         if (u === 1) { h.state = 'step'; h.age = 0; }
       } else if (h.state === 'step') {
         // Let the drop settle visibly before taking the last step to collect it.
-        if (h.age >= 0.25) h.x = Math.min(ball.x - 2 * k, h.x + HUNT_SPEED * 0.45 * dt);
-        if (ball.age > 0.65 && h.x >= ball.x - 2 * k) { h.state = 'pickup'; h.age = 0; }
+        if (h.age >= 0.25) h.x = Math.max(ball.x + 2 * k, h.x - HUNT_SPEED * 0.45 * dt);
+        if (ball.age > 0.65 && h.x <= ball.x + 2 * k) { h.state = 'pickup'; h.age = 0; }
       } else if (h.state === 'pickup') {
         if (h.age >= HUNT_PICKUP) { ball = null; h.state = 'turn'; h.age = 0; }
       } else if (h.state === 'turn') {
         if (h.age > 0.2) { h.state = 'exit'; h.age = 0; }
       } else if (h.state === 'exit') {
-        h.x -= HUNT_SPEED * dt;
-        if (h.x < -12) hunt = null;
+        // Turn around and walk back out to the right.
+        h.x += HUNT_SPEED * dt;
+        if (h.x > W + 12) hunt = null;
       }
       h.dist += Math.abs(h.x - oldX);
       if (ball) ball.age += dt;
@@ -325,8 +332,8 @@
         var bl = blades[b], sway = Math.round(Math.sin(t * 1.6 + bl.ph) * 0.9);
         for (var k = 0; k < bl.h; k++) ctx.fillRect(bl.x + (k === bl.h - 1 ? sway : 0), gy - k, 1, 1);
       }
-      // a small slime cube (own drawing) hops along the ground now and then
-      if (!slime && !hunt && Math.random() < dt / 9) slime = { x: -4, dir: 1, hop: 0 };
+      // a small slime cube (own drawing) hops in from the left every few seconds
+      if (!slime && !hunt && Math.random() < dt / SLIME_EVERY) slime = { x: -4, dir: 1, hop: 0 };
       if (slime) {
         slime.hop += dt * 2.2;
         var ph = slime.hop % 1, jump = Math.sin(Math.min(1, ph / 0.6) * Math.PI);
@@ -335,8 +342,9 @@
         ctx.fillStyle = '#5fc94e'; ctx.fillRect(sx - squash, sy + squash, 4 + squash * 2, 4 - squash);
         ctx.fillStyle = '#8ef07c'; ctx.fillRect(sx - squash, sy + squash, 4 + squash * 2, 1);
         ctx.fillStyle = '#123d0f'; ctx.fillRect(sx + 1, sy + 1 + squash, 1, 1); ctx.fillRect(sx + 3, sy + 1 + squash, 1, 1);
+        // Once the slime is a little way in, your character walks in from the right edge.
         if (skinReady && !hunt && slime.x >= W * HUNT_TRIGGER) {
-          hunt = { x: -12, from: -12, target: 0, dist: 0, state: 'chase', age: 0, time: 0 };
+          hunt = { x: W + 12, from: W + 12, target: 0, dist: 0, state: 'chase', age: 0, time: 0 };
         }
         if (!hunt && slime.x > W + 6) slime = null;
       }
