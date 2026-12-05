@@ -10,7 +10,7 @@ Plain static files, no build step:
 | `index.html` | All the text on the page |
 | `style.css` | Colours, fonts and layout (colours are at the top, in `:root`) |
 | `assets/` | Pictures, the icon and the font (Pixelify Sans, SIL Open Font License, see `assets/fonts/OFL.txt`) |
-| `assets/motion.js` | The page's own motion: scroll reveals, the drifting pixels, grass and your character hunting each slime and picking up its slimeball in the top section, card hover, the copy-button sparkle. Delete its `<script>` line in `index.html` to turn it all off |
+| `assets/motion.js` | The page's own motion: scroll reveals, the drifting pixels, grass and your character hunting each slime with an enchanted sword and picking up its slimeball in the top section, card hover, the copy-button sparkle. Delete its `<script>` line in `index.html` to turn it all off |
 | `assets/intro/` | The opening animation: `intro.js` (all the drawing) and `skin.png` (your character) |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
 
@@ -47,7 +47,7 @@ It plays once per browser session, any click, tap or key skips it, and people wh
   near the bottom of `index.html`.
 - **Timing:** the `T_...` numbers near the top of `assets/intro/intro.js`, in seconds.
 
-The dragon, bow, sky and ground are drawn in code (own pixel art), no game files are used.
+The dragon, bow, sky, ground and effects are own pixel art drawn in code; the diamond sword is Minecraft's item texture in `assets/diamond-sword.png` (replace that file to change the sword).
 
 ## Preview before you publish
 

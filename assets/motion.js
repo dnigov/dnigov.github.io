@@ -65,6 +65,103 @@
     };
     // A missing skin leaves the original slime-only animation intact.
     skin.src = 'assets/intro/skin.png';
+    // Vanilla item texture, stored locally at the owner's request.
+    var sword = new Image(), swordReady = false;
+    var swordCanvas = document.createElement('canvas');
+    swordCanvas.width = 16; swordCanvas.height = 16;
+    var swordInk = swordCanvas.getContext('2d');
+    swordInk.imageSmoothingEnabled = false;
+    sword.onload = function () { swordReady = sword.naturalWidth === 16 && sword.naturalHeight === 16; };
+    sword.src = 'assets/diamond-sword.png';
+    // Own-drawn fallback: a failed sword image never interrupts the hunt.
+    var SWORD_FALLBACK = [
+      '..............o.',
+      '.............oho',
+      '............ohco',
+      '...........ohco.',
+      '..........ohco..',
+      '.........ohco...',
+      '........ohco....',
+      '...o...ohco.....',
+      '..ogo.ohco......',
+      '...ogohco.......',
+      '....ogoo........',
+      '...obogo........',
+      '..obo.ogo.......',
+      '.obo...o........',
+      'opo.............',
+      '.o..............'
+    ];
+    var SWORD_COLORS = { o: '#143d43', h: '#aff9ea', c: '#32bbae', g: '#397d89', b: '#94663b', p: '#d5a45c' };
+    function paintSword(t) {
+      swordInk.clearRect(0, 0, 16, 16);
+      if (swordReady) swordInk.drawImage(sword, 0, 0);
+      else {
+        for (var y = 0; y < 16; y++) {
+          for (var x = 0; x < 16; x++) {
+            var color = SWORD_COLORS[SWORD_FALLBACK[y].charAt(x)];
+            if (color) { swordInk.fillStyle = color; swordInk.fillRect(x, y, 1, 1); }
+          }
+        }
+      }
+      // Code-generated violet glint; source-atop keeps every shimmer pixel
+      // inside the sword's alpha. No filter or external glint texture needed.
+      swordInk.globalCompositeOperation = 'source-atop';
+      swordInk.fillStyle = 'rgba(117,55,211,0.12)';
+      swordInk.fillRect(0, 0, 16, 16);
+      for (var row = 0; row < 16; row++) {
+        for (var col = 0; col < 16; col++) {
+          var phase = (col - row + t * 8 + 24) % 12;
+          var shine = Math.max(0, 1 - Math.abs(phase - 6) / 2.5);
+          if (shine > 0) {
+            swordInk.fillStyle = 'rgba(211,155,255,' + (shine * 0.62) + ')';
+            swordInk.fillRect(col, row, 1, 1);
+          }
+        }
+      }
+      swordInk.globalCompositeOperation = 'source-over';
+    }
+    function critBurst(x, yoff) {
+      var burst = { x: x, yoff: yoff, age: 0, parts: [] };
+      for (var i = 0; i < 21; i++) {
+        var angle = Math.random() * Math.PI * 2, speed = 25 + Math.random() * 30;
+        burst.parts.push({
+          x: 0, y: 0, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+          life: 0.3 + Math.random() * 0.3, size: 0.55 + Math.random() * 0.3,
+          magic: i >= 16
+        });
+      }
+      return burst;
+    }
+    function drawCrit(dt, gy) {
+      if (!puff) return;
+      puff.age += dt;
+      var a = puff.age, px = Math.round(puff.x), py = gy + puff.yoff;
+      for (var i = 0; i < puff.parts.length; i++) {
+        var p = puff.parts[i], u = unit(a / p.life);
+        if (u === 1) continue;
+        p.vx *= Math.exp(-9 * dt); p.vy *= Math.exp(-9 * dt);
+        p.vy += 20 * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        var x = Math.round((puff.x + p.x) * S) / S;
+        var y = Math.round((py + p.y) * S) / S;
+        var s = Math.max(1 / S, Math.round(p.size * (1 - u * 0.8) * S) / S);
+        ctx.globalAlpha = 1 - u;
+        ctx.fillStyle = p.magic ? (u < 0.45 ? '#74ddff' : '#579fe5') : (u < 0.25 ? '#fff8e9' : u < 0.6 ? '#e7cb9d' : '#d88b45');
+        // Small original cross/star sprites with a brighter centre.
+        ctx.fillRect(x - s, y, 3 * s, s); ctx.fillRect(x, y - s, s, 3 * s);
+        ctx.fillStyle = p.magic ? '#e6ffff' : u < 0.6 ? '#ffffff' : '#ffe5b7';
+        ctx.fillRect(x, y, s, s);
+      }
+      ctx.globalAlpha = 1;
+      if (a < 0.1) {
+        // A red hurt flash, then a brief squash before the slime disappears.
+        ctx.fillStyle = a < 0.055 ? '#ef887c' : '#bf4f48';
+        ctx.fillRect(px - (a < 0.055 ? 2 : 3), py - 2, a < 0.055 ? 4 : 6, a < 0.055 ? 4 : 2);
+        ctx.fillStyle = '#6e2728'; ctx.fillRect(px - 1, py - 1, 1, 1); ctx.fillRect(px + 1, py - 1, 1, 1);
+      }
+      if (a > 0.6) puff = null;
+    }
     function fitHunt() {
       var bottom = 0;
       for (var i = 0; i < quiet.length; i++) bottom = Math.max(bottom, quiet[i][3] - 2);
@@ -86,7 +183,8 @@
       var sw = walking ? Math.sin(h.dist / (2.1 * k)) * 0.62 : (jumping ? 0.45 : 0);
       var lift = jumping ? 4 * HUNT_HEIGHT * k * u * (1 - u) : 0;
       var bob = walking ? Math.abs(Math.cos(h.dist / (2.1 * k))) * 0.5 * k : 0;
-      var arm = jumping ? -1.9 + 1.7 * unit((u - 0.5) / (HUNT_HIT - 0.5)) : -0.35;
+      var swing = jumping ? unit((u - 0.5) / (HUNT_HIT - 0.5)) : 0;
+      var arm = jumping ? -0.5 + 0.5 * swing : -0.35;
       ctx.save();
       ctx.translate(Math.round(h.x), Math.round(gy - lift - bob));
       ctx.scale((h.state === 'exit' ? -1 : 1) * k, k);
@@ -101,13 +199,12 @@
       ctx.drawImage(skin, 0, 8, 8, 8, -4, 0, 8, 8);
       ctx.drawImage(skin, 32, 8, 8, 8, -4, 0, 8, 8);
       limb(40, 20, legacy ? null : 40, 36, 0, 10, arm, -2);
-      // Original pixel sword, attached to the near hand, pointing down its arm.
+      // The diagonal item grip sits in the fist; the wrist follows the
+      // descending swing. The outer facing transform mirrors sword and glint.
+      paintSword(h.time);
       ctx.translate(0, 10); ctx.rotate(arm); ctx.translate(0, 8);
-      ctx.fillStyle = '#553b25'; ctx.fillRect(-1, 0, 2, 4);
-      ctx.fillStyle = '#f2c14e'; ctx.fillRect(-3, 3, 6, 2);
-      ctx.fillStyle = '#638d91'; ctx.fillRect(-1, 5, 3, 12);
-      ctx.fillStyle = '#d9f6eb'; ctx.fillRect(-1, 5, 1, 11);
-      ctx.fillStyle = '#f5fff5'; ctx.fillRect(0, 17, 1, 1);
+      ctx.rotate(swing * Math.PI * 0.61);
+      ctx.drawImage(swordCanvas, -2, -13);
       ctx.restore();
     }
     function drawBall(gy) {
@@ -125,7 +222,7 @@
     function stepHunt(dt, gy) {
       var h = hunt, k = huntScale;
       if (!h) return;
-      h.age += dt;
+      h.age += dt; h.time += dt;
       var oldX = h.x;
       if (h.state === 'chase') {
         h.x += HUNT_SPEED * dt;
@@ -137,7 +234,9 @@
         h.x = h.from + ((slime ? slime.x : h.target) - 6 * k - h.from) * u;
         if (u >= HUNT_HIT && slime) {
           h.target = slime.x;
-          puff = { x: slime.x, age: 0 };
+          var hop = slime.hop % 1;
+          var hitY = -1 - Math.round(Math.sin(Math.min(1, hop / 0.6) * Math.PI) * 4);
+          puff = critBurst(slime.x + 2, hitY);
           ball = { x: slime.x + 5, age: 0 };
           slime = null;
         }
@@ -156,23 +255,7 @@
       }
       h.dist += Math.abs(h.x - oldX);
       if (ball) ball.age += dt;
-      if (puff) {
-        puff.age += dt;
-        var a = puff.age, px = Math.round(puff.x);
-        if (a < 0.12) {
-          // Brief hit flash and flattened slime before the little death puff.
-          ctx.fillStyle = a < 0.06 ? '#f5fff5' : '#8ef07c';
-          ctx.fillRect(px - 1, gy - 2, 7, 2);
-        }
-        for (var i = 0; i < 8; i++) {
-          var angle = i * 2.4, reach = 2 + a * 15;
-          ctx.globalAlpha = Math.max(0, 1 - a / 0.5);
-          ctx.fillStyle = i % 2 ? '#8ef07c' : '#d4ffb3';
-          ctx.fillRect(Math.round(px + 2 + Math.cos(angle) * reach), Math.round(gy - 3 - Math.abs(Math.sin(angle)) * reach + a * a * 16), 1, 1);
-        }
-        ctx.globalAlpha = 1;
-        if (a > 0.5) puff = null;
-      }
+      drawCrit(dt, gy);
       drawBall(gy);
       if (hunt) drawHunter(gy);
     }
@@ -253,7 +336,7 @@
         ctx.fillStyle = '#8ef07c'; ctx.fillRect(sx - squash, sy + squash, 4 + squash * 2, 1);
         ctx.fillStyle = '#123d0f'; ctx.fillRect(sx + 1, sy + 1 + squash, 1, 1); ctx.fillRect(sx + 3, sy + 1 + squash, 1, 1);
         if (skinReady && !hunt && slime.x >= W * HUNT_TRIGGER) {
-          hunt = { x: -12, from: -12, target: 0, dist: 0, state: 'chase', age: 0 };
+          hunt = { x: -12, from: -12, target: 0, dist: 0, state: 'chase', age: 0, time: 0 };
         }
         if (!hunt && slime.x > W + 6) slime = null;
       }
