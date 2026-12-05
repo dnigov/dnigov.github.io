@@ -54,10 +54,137 @@
     var S = 4;                 // one art pixel = 4 CSS px
     var quiet = [], W = 0, H = 0, motes = [], blades = [], slime = null, running = false, visible = true, last = 0, t0 = 0;
     var COLORS = ['#7ee36b', '#7ee36b', '#f2c14e', '#b98cff', '#9fada5'];
+    // Scene tuning: art pixels / second, skin-pixel scale, and seconds.
+    var HUNT_SPEED = 28, HUNT_SCALE = 0.5, HUNT_JUMP = 0.85, HUNT_HEIGHT = 12;
+    var HUNT_HIT = 0.88, HUNT_PICKUP = 0.45;
+    var skin = new Image(), skinReady = false, legacy = false;
+    var hunt = null, ball = null, puff = null, huntScale = HUNT_SCALE;
+    skin.onload = function () {
+      legacy = skin.naturalHeight === 32;
+      skinReady = skin.naturalWidth === 64 && (legacy || skin.naturalHeight === 64);
+    };
+    // A missing skin leaves the original slime-only animation intact.
+    skin.src = 'assets/intro/skin.png';
+    function fitHunt() {
+      var bottom = 0;
+      for (var i = 0; i < quiet.length; i++) bottom = Math.max(bottom, quiet[i][3]);
+      huntScale = Math.max(0.1, Math.min(HUNT_SCALE, (H - 11 - bottom - 2) / (32 + HUNT_HEIGHT)));
+    }
+    function unit(v) { return Math.max(0, Math.min(1, v)); }
+    function limb(sx, sy, ox, oy, x, y, angle, dy) {
+      ctx.save();
+      ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(angle);
+      ctx.drawImage(skin, sx, sy, 4, 12, -2, dy, 4, 12);
+      if (ox !== null) ctx.drawImage(skin, ox, oy, 4, 12, -2, dy, 4, 12);
+      ctx.restore();
+    }
+    function drawHunter(gy) {
+      var h = hunt, k = huntScale, jumping = h.state === 'jump';
+      var u = jumping ? unit(h.age / HUNT_JUMP) : 0;
+      var walking = h.state === 'chase' || h.state === 'step' || h.state === 'exit';
+      // Same side-view skin faces, overlays and distance-based stride as the intro.
+      var sw = walking ? Math.sin(h.dist / (2.1 * k)) * 0.62 : (jumping ? 0.45 : 0);
+      var lift = jumping ? 4 * HUNT_HEIGHT * k * u * (1 - u) : 0;
+      var bob = walking ? Math.abs(Math.cos(h.dist / (2.1 * k))) * 0.5 * k : 0;
+      var arm = jumping ? -2.5 + 2.3 * unit((u - 0.5) / (HUNT_HIT - 0.5)) : -0.35;
+      ctx.save();
+      ctx.translate(Math.round(h.x), Math.round(gy - lift - bob));
+      ctx.scale((h.state === 'exit' ? -1 : 1) * k, k);
+      ctx.translate(0, -32);
+      ctx.filter = 'brightness(0.62)';
+      limb(legacy ? 0 : 16, legacy ? 20 : 52, legacy ? null : 0, 52, 0, 20, -sw, 0);
+      limb(legacy ? 40 : 32, legacy ? 20 : 52, legacy ? null : 48, 52, 0, 10, sw * 0.9, -2);
+      ctx.filter = 'none';
+      limb(0, 20, legacy ? null : 0, 36, 0, 20, sw, 0);
+      ctx.drawImage(skin, 16, 20, 4, 12, -2, 8, 4, 12);
+      if (!legacy) ctx.drawImage(skin, 16, 36, 4, 12, -2, 8, 4, 12);
+      ctx.drawImage(skin, 0, 8, 8, 8, -4, 0, 8, 8);
+      ctx.drawImage(skin, 32, 8, 8, 8, -4, 0, 8, 8);
+      limb(40, 20, legacy ? null : 40, 36, 0, 10, arm, -2);
+      // Original pixel sword, attached to the near hand, pointing down its arm.
+      ctx.translate(0, 10); ctx.rotate(arm); ctx.translate(0, 8);
+      ctx.fillStyle = '#553b25'; ctx.fillRect(-1, 0, 2, 4);
+      ctx.fillStyle = '#f2c14e'; ctx.fillRect(-3, 3, 6, 2);
+      ctx.fillStyle = '#638d91'; ctx.fillRect(-1, 5, 3, 12);
+      ctx.fillStyle = '#d9f6eb'; ctx.fillRect(-1, 5, 1, 11);
+      ctx.fillStyle = '#f5fff5'; ctx.fillRect(0, 17, 1, 1);
+      ctx.restore();
+    }
+    function drawBall(gy) {
+      if (!ball) return;
+      var u = hunt && hunt.state === 'pickup' ? unit(hunt.age / HUNT_PICKUP) : 0;
+      var x = ball.x + (hunt ? hunt.x - ball.x : 0) * u;
+      var y = gy - 2 - Math.sin(unit(ball.age / 0.4) * Math.PI) * 4;
+      y -= u * 14 * huntScale;
+      ctx.globalAlpha = 1 - u * u;
+      ctx.fillStyle = '#397d31'; ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3);
+      ctx.fillStyle = '#8ef07c'; ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 2, 2);
+      ctx.fillStyle = '#d4ffb3'; ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 1, 1);
+      ctx.globalAlpha = 1;
+    }
+    function stepHunt(dt, gy) {
+      var h = hunt, k = huntScale;
+      if (!h) return;
+      h.age += dt;
+      var oldX = h.x;
+      if (h.state === 'chase') {
+        h.x += HUNT_SPEED * dt;
+        if (slime && slime.x - h.x <= 18 * k) {
+          h.state = 'jump'; h.age = 0; h.from = h.x;
+        }
+      } else if (h.state === 'jump') {
+        var u = unit(h.age / HUNT_JUMP);
+        h.x = h.from + ((slime ? slime.x : h.target) - 6 * k - h.from) * u;
+        if (u >= HUNT_HIT && slime) {
+          h.target = slime.x;
+          puff = { x: slime.x, age: 0 };
+          ball = { x: slime.x + 5, age: 0 };
+          slime = null;
+        }
+        if (u === 1) { h.state = 'step'; h.age = 0; }
+      } else if (h.state === 'step') {
+        h.x = Math.min(ball.x - 2 * k, h.x + HUNT_SPEED * 0.45 * dt);
+        if (ball.age > 0.65 && h.x >= ball.x - 2 * k) { h.state = 'pickup'; h.age = 0; }
+      } else if (h.state === 'pickup') {
+        if (h.age >= HUNT_PICKUP) { ball = null; h.state = 'turn'; h.age = 0; }
+      } else if (h.state === 'turn') {
+        if (h.age > 0.2) { h.state = 'exit'; h.age = 0; }
+      } else if (h.state === 'exit') {
+        h.x -= HUNT_SPEED * dt;
+        if (h.x < -12) hunt = null;
+      }
+      h.dist += Math.abs(h.x - oldX);
+      if (ball) ball.age += dt;
+      if (puff) {
+        puff.age += dt;
+        var a = puff.age, px = Math.round(puff.x);
+        if (a < 0.12) {
+          // Brief hit flash and flattened slime before the little death puff.
+          ctx.fillStyle = a < 0.06 ? '#f5fff5' : '#8ef07c';
+          ctx.fillRect(px - 1, gy - 2, 7, 2);
+        }
+        for (var i = 0; i < 8; i++) {
+          var angle = i * 2.4, reach = 2 + a * 15;
+          ctx.globalAlpha = Math.max(0, 1 - a / 0.5);
+          ctx.fillStyle = i % 2 ? '#8ef07c' : '#d4ffb3';
+          ctx.fillRect(Math.round(px + 2 + Math.cos(angle) * reach), Math.round(gy - 3 - Math.abs(Math.sin(angle)) * reach + a * a * 16), 1, 1);
+        }
+        ctx.globalAlpha = 1;
+        if (a > 0.5) puff = null;
+      }
+      drawBall(gy);
+      if (hunt) drawHunter(gy);
+    }
     function resize() {
-      var r = hero.getBoundingClientRect();
+      var r = hero.getBoundingClientRect(), oldW = W;
+      var ratio = oldW ? Math.ceil(r.width / S) / oldW : 1;
+      if (slime) slime.x *= ratio;
+      if (hunt) { hunt.x *= ratio; hunt.from *= ratio; hunt.target *= ratio; }
+      if (ball) ball.x *= ratio;
+      if (puff) puff.x *= ratio;
       W = Math.ceil(r.width / S); H = Math.ceil(r.height / S);
       cv.width = W; cv.height = H;
+      ctx.imageSmoothingEnabled = false;
       cv.style.width = W * S + 'px'; cv.style.height = H * S + 'px';
       var n = Math.round(Math.min(60, W * H / 900));
       motes = [];
@@ -68,6 +195,7 @@
         var b = el.getBoundingClientRect(), off = r.bottom - H * S;
         quiet.push([(b.left - r.left) / S - 2, (b.top - off) / S - 2, (b.right - r.left) / S + 2, (b.bottom - off) / S + 2]);
       });
+      fitHunt();
       blades = [];
       for (var x = 1; x < W; x += 3 + ((x * 7) % 4)) blades.push({ x: x, h: 1 + ((x * 13) % 3), ph: (x * 0.7) % 6.28 });
     }
@@ -111,7 +239,7 @@
         for (var k = 0; k < bl.h; k++) ctx.fillRect(bl.x + (k === bl.h - 1 ? sway : 0), gy - k, 1, 1);
       }
       // a small slime cube (own drawing) hops along the ground now and then
-      if (!slime && Math.random() < dt / 9) slime = { x: -4, dir: 1, hop: 0 };
+      if (!slime && !hunt && Math.random() < dt / 9) slime = { x: -4, dir: 1, hop: 0 };
       if (slime) {
         slime.hop += dt * 2.2;
         var ph = slime.hop % 1, jump = Math.sin(Math.min(1, ph / 0.6) * Math.PI);
@@ -120,14 +248,19 @@
         ctx.fillStyle = '#5fc94e'; ctx.fillRect(sx - squash, sy + squash, 4 + squash * 2, 4 - squash);
         ctx.fillStyle = '#8ef07c'; ctx.fillRect(sx - squash, sy + squash, 4 + squash * 2, 1);
         ctx.fillStyle = '#123d0f'; ctx.fillRect(sx + 1, sy + 1 + squash, 1, 1); ctx.fillRect(sx + 3, sy + 1 + squash, 1, 1);
-        if (slime.x > W + 6) slime = null;
+        if (skinReady && !hunt && slime.x >= Math.min(22, W * 0.18)) {
+          hunt = { x: -12, from: -12, target: 0, dist: 0, state: 'chase', age: 0 };
+        }
+        if (!hunt && slime.x > W + 6) slime = null;
       }
-      requestAnimationFrame(frame);
+      stepHunt(dt, gy);
+      heroRaf = requestAnimationFrame(frame);
     }
+    var heroRaf = 0;
     function setRun() {
       var want = visible && !document.hidden;
-      if (want && !running) { running = true; last = 0; if (!t0) t0 = performance.now(); requestAnimationFrame(frame); }
-      else if (!want) running = false;
+      if (want && !running) { running = true; last = 0; if (!t0) t0 = performance.now(); heroRaf = requestAnimationFrame(frame); }
+      else if (!want) { running = false; cancelAnimationFrame(heroRaf); }
     }
     resize();
     window.addEventListener('load', resize);
